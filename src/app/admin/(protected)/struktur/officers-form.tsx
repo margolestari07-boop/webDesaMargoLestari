@@ -22,6 +22,7 @@ import { Textarea } from "@/components/tailadmin/ui/textarea";
 import { idleFormState } from "@/lib/content/form";
 import { saveOfficers } from "./actions";
 import { FloatingSaveBar } from "../_components/floating-save-bar";
+import { ConfirmDeleteButton } from "../_components/confirm-delete-button";
 
 export type OfficerRow = {
   clientId: string;
@@ -268,28 +269,22 @@ export function OfficersForm({
     update(clientId, { photo_asset_id: "" });
   };
 
-  const removeOfficer = (clientId: string, name: string) => {
-    const hasChildren = officers.some(
-      (row) => row.parent_client_id === clientId,
+  const removeOfficer = (clientId: string) => {
+    setOfficers((rows) =>
+      rows
+        .filter((row) => row.clientId !== clientId)
+        .map((row) =>
+          row.parent_client_id === clientId
+            ? { ...row, parent_client_id: "" }
+            : row,
+        ),
     );
-    if (
-      window.confirm(
-        hasChildren
-          ? `Hapus ${name || "pejabat ini"}? Bawahan yang merujuk pejabat ini akan kehilangan atasan.`
-          : `Hapus ${name || "pejabat ini"}?`,
-      )
-    ) {
-      setOfficers((rows) =>
-        rows
-          .filter((row) => row.clientId !== clientId)
-          .map((row) =>
-            row.parent_client_id === clientId
-              ? { ...row, parent_client_id: "" }
-              : row,
-          ),
-      );
-    }
   };
+
+  const officerDeleteMessage = (clientId: string, name: string) =>
+    officers.some((row) => row.parent_client_id === clientId)
+      ? `Hapus ${name || "pejabat ini"}? Bawahan yang merujuk pejabat ini akan kehilangan atasan.`
+      : `Hapus ${name || "pejabat ini"}?`;
 
   return (
     <form action={formAction} aria-busy={pending} className="space-y-6">
@@ -496,14 +491,14 @@ export function OfficersForm({
               >
                 Turun
               </Button>
-              <Button
-                onClick={() => removeOfficer(row.clientId, row.full_name)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Hapus
-              </Button>
+              <ConfirmDeleteButton
+                confirmMessage={officerDeleteMessage(
+                  row.clientId,
+                  row.full_name,
+                )}
+                disabled={pending}
+                onConfirm={() => removeOfficer(row.clientId)}
+              />
             </div>
           </div>
         </ComponentCard>

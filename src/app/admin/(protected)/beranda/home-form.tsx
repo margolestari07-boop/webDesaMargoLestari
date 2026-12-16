@@ -23,6 +23,7 @@ import { Textarea } from "@/components/tailadmin/ui/textarea";
 import { idleFormState } from "@/lib/content/form";
 import { saveHome } from "./actions";
 import { FloatingSaveBar } from "../_components/floating-save-bar";
+import { ConfirmDeleteButton } from "../_components/confirm-delete-button";
 
 export type GalleryRow = {
   clientId: string;
@@ -122,10 +123,8 @@ export function HomeForm({
     );
   };
 
-  const removeItem = (clientId: string, title: string) => {
-    if (window.confirm(`Hapus item galeri "${title || "tanpa judul"}"?`)) {
-      setGallery((rows) => rows.filter((row) => row.clientId !== clientId));
-    }
+  const removeItem = (clientId: string) => {
+    setGallery((rows) => rows.filter((row) => row.clientId !== clientId));
   };
 
   useEffect(() => {
@@ -224,7 +223,9 @@ export function HomeForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Field data-invalid={Boolean(state.fieldErrors.hero_title)}>
-              <FieldLabel htmlFor="hero_title">Judul utama</FieldLabel>
+              <FieldLabel htmlFor="hero_title">
+                Judul utama <span className="text-red-500">*</span>
+              </FieldLabel>
               <Input
                 aria-invalid={
                   state.fieldErrors.hero_title ? true : undefined
@@ -233,6 +234,7 @@ export function HomeForm({
                 id="hero_title"
                 maxLength={200}
                 name="hero_title"
+                required
               />
               <FieldError
                 errors={
@@ -522,15 +524,11 @@ export function HomeForm({
               >
                 Turun
               </Button>
-              <Button
+              <ConfirmDeleteButton
+                confirmMessage={`Hapus item galeri "${row.title || "tanpa judul"}"?`}
                 disabled={pending}
-                onClick={() => removeItem(row.clientId, row.title)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Hapus
-              </Button>
+                onConfirm={() => removeItem(row.clientId)}
+              />
             </div>
             </div>
           );

@@ -15,6 +15,7 @@ import { Textarea } from "@/components/tailadmin/ui/textarea";
 import { idleFormState } from "@/lib/content/form";
 import { savePopulation } from "./actions";
 import { FloatingSaveBar } from "../_components/floating-save-bar";
+import { ConfirmDeleteButton } from "../_components/confirm-delete-button";
 
 export type AreaUseRow = {
   clientId: string;
@@ -73,16 +74,12 @@ export function PopulationForm({
   const value = (name: string) => state.values?.[name] ?? initialValues[name] ?? "";
 
   const removeAreaUse = (clientId: string) => {
-    if (window.confirm("Hapus kategori penggunaan wilayah ini?")) {
-      setAreaUses((rows) => rows.filter((row) => row.clientId !== clientId));
-    }
+    setAreaUses((rows) => rows.filter((row) => row.clientId !== clientId));
   };
   const removeOccupation = (clientId: string) => {
-    if (window.confirm("Hapus kategori pekerjaan ini?")) {
-      setOccupations((rows) =>
-        rows.filter((row) => row.clientId !== clientId),
-      );
-    }
+    setOccupations((rows) =>
+      rows.filter((row) => row.clientId !== clientId),
+    );
   };
 
   return (
@@ -518,14 +515,11 @@ export function PopulationForm({
               >
                 Turun
               </Button>
-              <Button
-                onClick={() => removeAreaUse(row.clientId)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Hapus
-              </Button>
+              <ConfirmDeleteButton
+                confirmMessage="Hapus kategori penggunaan wilayah ini?"
+                disabled={pending}
+                onConfirm={() => removeAreaUse(row.clientId)}
+              />
             </div>
           </div>
         ))}
@@ -622,14 +616,11 @@ export function PopulationForm({
               />
             </Field>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
-              <Button
-                onClick={() => removeOccupation(row.clientId)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Hapus
-              </Button>
+              <ConfirmDeleteButton
+                confirmMessage="Hapus kategori pekerjaan ini?"
+                disabled={pending}
+                onConfirm={() => removeOccupation(row.clientId)}
+              />
             </div>
           </div>
         ))}

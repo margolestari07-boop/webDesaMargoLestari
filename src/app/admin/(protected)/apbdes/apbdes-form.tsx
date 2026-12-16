@@ -22,6 +22,7 @@ import { Textarea } from "@/components/tailadmin/ui/textarea";
 import { idleFormState } from "@/lib/content/form";
 import { saveApbdes } from "./actions";
 import { FloatingSaveBar } from "../_components/floating-save-bar";
+import { ConfirmDeleteButton } from "../_components/confirm-delete-button";
 
 export type MoneyRow = {
   clientId: string;
@@ -91,10 +92,8 @@ function MoneyRowGroup({
     );
   };
 
-  const removeRow = (clientId: string, label: string) => {
-    if (window.confirm(`Hapus baris "${label || "tanpa nama"}"?`)) {
-      setRows((items) => items.filter((item) => item.clientId !== clientId));
-    }
+  const removeRow = (clientId: string) => {
+    setRows((items) => items.filter((item) => item.clientId !== clientId));
   };
 
   return (
@@ -224,14 +223,10 @@ function MoneyRowGroup({
             >
               Turun
             </Button>
-            <Button
-              onClick={() => removeRow(row.clientId, row.label)}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              Hapus
-            </Button>
+            <ConfirmDeleteButton
+              confirmMessage={`Hapus baris "${row.label || "tanpa nama"}"?`}
+              onConfirm={() => removeRow(row.clientId)}
+            />
           </div>
         </div>
       ))}
