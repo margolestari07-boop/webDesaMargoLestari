@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/supabase/authorization";
 import {
+  isCloudinaryConfigured,
+  uploadDocumentToCloudinary,
+} from "@/lib/cloudinary";
+import {
   idleFormState,
   parseRowsJson,
   readFormStrings,
@@ -21,9 +25,10 @@ import {
  * jarak beserta satuan, serta metadata dokumen desa. Tanpa revisi:
  * simpan langsung tampil di halaman publik.
  *
- * TODO (Fase 4): unggah file dokumen ke Supabase Storage. Saat ini hanya
- * metadata (termasuk storage_path yang diisi manual) yang disimpan; tidak
- * ada file yang diunggah dari form ini.
+ * File dokumen bisa diunggah langsung di tiap baris dokumen (input
+ * file): file diunggah ke Cloudinary saat Simpan diklik, lalu URL amannya
+ * disimpan sebagai storage_path beserta mime_type dan size_bytes. Kolom
+ * lokasi file tetap bisa diisi manual bila file sudah ada di tempat lain.
  */
 export async function saveProfile(
   _previousState: FormState,
@@ -61,6 +66,46 @@ export async function saveProfile(
       fieldErrors: zodFieldErrors(parsedBoundaries.error),
       values,
     };
+  }
+
+  // File dokumen baru per baris diunggah dulu ke Cloudinary; URL hasilnya
+  // mengalahkan isian lokasi file manual di baris yang sama.
+  for (const [index, document] of documents.entries()) {
+    const file = formData.get(`document_file_${index}`);
+    if (!(file instanceof File) || file.size === 0) continue;
+    if (!isCloudinaryConfigured()) {
+      return {
+        kind: "error",
+        message:
+          "Cloudinary belum dikonfigurasi. Isi CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, dan CLOUDINARY_API_SECRET di .env.local (lokal) atau di Vercel Dashboard (production). Lihat docs/CLOUDINARY.md.",
+        fieldErrors: {},
+        values,
+      };
+    }
+    try {
+      const uploaded = await uploadDocumentToCloudinary(file);
+      const rawDocument = document as Record<string, unknown>;
+      rawDocument.storage_path = uploaded.secureUrl;
+      rawDocument.mime_type = file.type;
+      rawDocument.size_bytes = uploaded.bytes;
+      if (
+        typeof rawDocument.doc_type !== "string" ||
+        rawDocument.doc_type.trim() === ""
+      ) {
+        rawDocument.doc_type =
+          file.name.split(".").pop()?.toUpperCase() ?? "Dokumen";
+      }
+    } catch (error) {
+      return {
+        kind: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Dokumen gagal diunggah. Silakan coba lagi.",
+        fieldErrors: {},
+        values,
+      };
+    }
   }
 
   for (const document of documents) {

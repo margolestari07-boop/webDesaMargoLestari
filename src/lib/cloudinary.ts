@@ -143,6 +143,79 @@ export async function uploadImageToCloudinary(
   };
 }
 
+export const ALLOWED_DOCUMENT_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "text/plain",
+  "text/csv",
+];
+
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024; // 10 MB (batas free plan)
+
+/**
+ * Upload satu file dokumen (PDF/Office/teks) ke Cloudinary sebagai aset
+ * raw. URL aman hasil upload disimpan sebagai storage_path dokumen desa.
+ */
+export async function uploadDocumentToCloudinary(
+  file: File,
+  options: { folder?: string } = {},
+): Promise<CloudinaryUploadResult> {
+  const client = configuredCloudinary();
+
+  if (!ALLOWED_DOCUMENT_TYPES.includes(file.type)) {
+    throw new Error(
+      "Format dokumen tidak didukung. Pakai PDF, Word, Excel, PowerPoint, TXT, atau CSV.",
+    );
+  }
+  if (file.size > MAX_DOCUMENT_BYTES) {
+    throw new Error("Ukuran dokumen maksimal 10 MB.");
+  }
+
+  const folder =
+    options.folder ??
+    process.env.CLOUDINARY_FOLDER ??
+    "margo-lestari/dokumen";
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const result = await new Promise<Record<string, unknown>>(
+    (resolve, reject) => {
+      const stream = client.uploader.upload_stream(
+        {
+          resource_type: "raw",
+          folder,
+          use_filename: true,
+          unique_filename: true,
+          tags: ["margo-lestari", "dokumen"],
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result as unknown as Record<string, unknown>);
+        },
+      );
+      stream.end(buffer);
+    },
+  );
+
+  return {
+    publicId: String(result.public_id ?? ""),
+    assetId: String(result.asset_id ?? ""),
+    secureUrl: String(result.secure_url ?? ""),
+    resourceType: String(result.resource_type ?? "raw"),
+    format: String(result.format ?? ""),
+    width: null,
+    height: null,
+    bytes: typeof result.bytes === "number" ? result.bytes : file.size,
+    assetFolder:
+      typeof result.asset_folder === "string" ? result.asset_folder : null,
+    originalFilename: String(result.original_filename ?? file.name),
+  };
+}
+
 /** Hapus aset Cloudinary berdasarkan public_id. Dipakai sebelum hapus baris media_assets. */
 export async function destroyCloudinaryAsset(
   publicId: string,

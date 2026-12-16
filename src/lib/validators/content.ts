@@ -97,7 +97,7 @@ export type VillageOfficerFormValues = z.output<typeof villageOfficerSchema>;
 // ---------------------------------------------------------------------------
 
 export const homeContentSchema = z.object({
-  hero_title: optionalText(200),
+  hero_title: requiredText(200, "Judul utama"),
   hero_subtitle: optionalText(500),
   help_phone: optionalText(40),
   help_note: optionalText(500),

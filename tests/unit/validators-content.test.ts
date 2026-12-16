@@ -115,6 +115,16 @@ describe("homeContentSchema dan homeGalleryItemSchema", () => {
     }
   });
 
+  it("menolak judul utama beranda yang kosong", () => {
+    const result = homeContentSchema.safeParse({
+      hero_title: "   ",
+      hero_subtitle: "",
+      help_phone: "",
+      help_note: "",
+    });
+    expect(result.success).toBe(false);
+  });
+
   it("menolak judul galeri yang melebihi batas karakter", () => {
     const result = homeGalleryItemSchema.safeParse({
       media_asset_id: "550e8400-e29b-41d4-a716-446655440000",

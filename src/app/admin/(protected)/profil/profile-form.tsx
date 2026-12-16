@@ -22,6 +22,7 @@ import { Textarea } from "@/components/tailadmin/ui/textarea";
 import { idleFormState } from "@/lib/content/form";
 import { saveProfile } from "./actions";
 import { FloatingSaveBar } from "../_components/floating-save-bar";
+import { ConfirmDeleteButton } from "../_components/confirm-delete-button";
 
 export type BoundaryRow = {
   direction: "north" | "south" | "east" | "west";
@@ -74,10 +75,8 @@ export function ProfileForm({
 
   const value = (name: string) => state.values?.[name] ?? initialValues[name] ?? "";
 
-  const removeDocument = (clientId: string, title: string) => {
-    if (window.confirm(`Hapus dokumen "${title || "tanpa judul"}"?`)) {
-      setDocuments((rows) => rows.filter((row) => row.clientId !== clientId));
-    }
+  const removeDocument = (clientId: string) => {
+    setDocuments((rows) => rows.filter((row) => row.clientId !== clientId));
   };
 
   return (
@@ -368,7 +367,7 @@ export function ProfileForm({
         ))}
       </ComponentCard>
 
-      <ComponentCard title="Dokumen desa (metadata saja)">
+      <ComponentCard title="Dokumen desa">
         <input
           name="documents_json"
           type="hidden"
@@ -388,9 +387,10 @@ export function ProfileForm({
           )}
         />
         <FieldDescription>
-          TODO (Fase 4): unggah file ke Supabase Storage. Saat ini hanya
-          metadata yang disimpan; isi kolom lokasi file dengan path/penanda
-          file secara manual.
+          Pilih file dokumen (PDF, Word, Excel, PowerPoint, TXT, atau CSV,
+          maksimal 10 MB) pada tiap baris; file diunggah saat tombol Simpan
+          diklik. Kolom lokasi file hanya perlu diisi manual bila file
+          sudah tersimpan di tempat lain.
         </FieldDescription>
         {documents.length === 0 ? (
           <FieldDescription>Belum ada dokumen.</FieldDescription>
@@ -445,7 +445,7 @@ export function ProfileForm({
             <div className="sm:col-span-2">
               <Field>
                 <FieldLabel htmlFor={`doc-path-${row.clientId}`}>
-                  Lokasi file <span className="text-red-500">*</span>
+                  Lokasi file (bila tidak mengunggah)
                 </FieldLabel>
                 <Input
                   id={`doc-path-${row.clientId}`}
@@ -459,10 +459,26 @@ export function ProfileForm({
                       ),
                     )
                   }
-                  placeholder="Path di Storage (diisi manual sampai Fase 4)"
-                  required
+                  placeholder="URL/path file yang sudah ada"
                   value={row.storage_path}
                 />
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field>
+                <FieldLabel htmlFor={`doc-file-${row.clientId}`}>
+                  Unggah file dokumen
+                </FieldLabel>
+                <Input
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+                  id={`doc-file-${row.clientId}`}
+                  name={`document_file_${index}`}
+                  type="file"
+                />
+                <FieldDescription>
+                  File baru menggantikan lokasi file di atas setelah
+                  disimpan.
+                </FieldDescription>
               </Field>
             </div>
             <div className="sm:col-span-2">
@@ -574,14 +590,11 @@ export function ProfileForm({
               />
             </Field>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
-              <Button
-                onClick={() => removeDocument(row.clientId, row.title)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Hapus
-              </Button>
+              <ConfirmDeleteButton
+                confirmMessage={`Hapus dokumen "${row.title || "tanpa judul"}"?`}
+                disabled={pending}
+                onConfirm={() => removeDocument(row.clientId)}
+              />
             </div>
           </div>
         ))}

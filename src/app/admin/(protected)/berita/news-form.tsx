@@ -248,6 +248,7 @@ export function NewsForm({
                 className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]"
                 defaultValue={value("status") || "draft"}
                 id="status"
+                key={value("status") || "draft"}
                 name="status"
               >
                 <option value="draft">Draf (belum tampil di publik)</option>

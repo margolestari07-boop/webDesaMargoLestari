@@ -49,7 +49,7 @@ export function SettingsForm({
               maxLength={120}
               name="village_name"
               required
-              value={value("village_name")}
+              defaultValue={value("village_name")}
             />
             <FieldError
               errors={
@@ -66,7 +66,7 @@ export function SettingsForm({
               id="tagline"
               maxLength={180}
               name="tagline"
-              value={value("tagline")}
+              defaultValue={value("tagline")}
             />
             <FieldError
               errors={
@@ -88,7 +88,7 @@ export function SettingsForm({
               maxLength={120}
               name="subdistrict"
               required
-              value={value("subdistrict")}
+              defaultValue={value("subdistrict")}
             />
             <FieldError
               errors={
@@ -108,7 +108,7 @@ export function SettingsForm({
               maxLength={120}
               name="regency"
               required
-              value={value("regency")}
+              defaultValue={value("regency")}
             />
             <FieldError
               errors={
@@ -128,7 +128,7 @@ export function SettingsForm({
               maxLength={120}
               name="province"
               required
-              value={value("province")}
+              defaultValue={value("province")}
             />
             <FieldError
               errors={
@@ -152,7 +152,7 @@ export function SettingsForm({
                 maxLength={500}
                 name="address"
                 rows={3}
-                value={value("address")}
+                defaultValue={value("address")}
               />
               <FieldError
                 errors={
@@ -174,7 +174,7 @@ export function SettingsForm({
               name="latitude"
               step="0.000001"
               type="number"
-              value={value("latitude")}
+              defaultValue={value("latitude")}
             />
             <FieldError
               errors={
@@ -196,7 +196,7 @@ export function SettingsForm({
               name="longitude"
               step="0.000001"
               type="number"
-              value={value("longitude")}
+              defaultValue={value("longitude")}
             />
             <FieldError
               errors={
@@ -224,7 +224,7 @@ export function SettingsForm({
               id="contact_person"
               maxLength={120}
               name="contact_person"
-              value={value("contact_person")}
+              defaultValue={value("contact_person")}
             />
             <FieldError
               errors={
@@ -243,7 +243,7 @@ export function SettingsForm({
               maxLength={40}
               name="phone"
               type="tel"
-              value={value("phone")}
+              defaultValue={value("phone")}
             />
             <FieldError
               errors={
@@ -262,7 +262,7 @@ export function SettingsForm({
               maxLength={254}
               name="email"
               type="email"
-              value={value("email")}
+              defaultValue={value("email")}
             />
             <FieldError
               errors={
@@ -281,7 +281,7 @@ export function SettingsForm({
               id="service_hours"
               maxLength={500}
               name="service_hours"
-              value={value("service_hours")}
+              defaultValue={value("service_hours")}
             />
             <FieldError
               errors={
@@ -306,7 +306,7 @@ export function SettingsForm({
               name="website"
               placeholder="https://"
               type="url"
-              value={value("website")}
+              defaultValue={value("website")}
             />
             <FieldError
               errors={
@@ -326,7 +326,7 @@ export function SettingsForm({
               name="facebook"
               placeholder="https://"
               type="url"
-              value={value("facebook")}
+              defaultValue={value("facebook")}
             />
             <FieldError
               errors={
@@ -346,7 +346,7 @@ export function SettingsForm({
               name="instagram"
               placeholder="https://"
               type="url"
-              value={value("instagram")}
+              defaultValue={value("instagram")}
             />
             <FieldError
               errors={
@@ -366,7 +366,7 @@ export function SettingsForm({
               name="youtube"
               placeholder="https://"
               type="url"
-              value={value("youtube")}
+              defaultValue={value("youtube")}
             />
             <FieldError
               errors={
